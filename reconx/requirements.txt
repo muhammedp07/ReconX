@@ -1,0 +1,21 @@
+# ReconX Dependencies
+# Core
+aiohttp>=3.9.0
+jinja2>=3.1.0
+
+# Recon Tools (install separately if not via pip)
+shodan>=1.31.0          # Shodan API
+sublist3r>=1.0          # Subdomain enumeration
+theHarvester>=4.4.3     # OSINT / email harvesting
+
+# Optional / enhanced
+aiodns>=3.0.0           # Faster async DNS resolution
+dnspython>=2.4.0        # DNS query library
+requests>=2.31.0        # HTTP fallbacks
+tqdm>=4.66.0            # Progress bars
+colorama>=0.4.6         # Windows color support
+
+# Report generation
+# wkhtmltopdf must be installed system-wide for PDF output:
+#   Ubuntu/Kali: sudo apt install wkhtmltopdf
+#   macOS:       brew install wkhtmltopdf

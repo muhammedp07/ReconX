@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReconX Report — {{ target }}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0d12;
+    --surface: #111520;
+    --surface2: #161b28;
+    --border: #1e2a3a;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff14;
+    --danger: #ff3366;
+    --warning: #ffb800;
+    --text: #c8d6e5;
+    --text-dim: #5a7a9a;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ─────────────────────────────── */
+  .report-header {
+    background: linear-gradient(135deg, #050810 0%, #0d1525 40%, #071420 100%);
+    border-bottom: 1px solid var(--accent);
+    padding: 48px 60px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .report-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px);
+    pointer-events: none;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+  .report-title {
+    font-family: var(--sans);
+    font-size: 42px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  .report-title span { color: var(--accent); }
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: right;
+    line-height: 2;
+  }
+  .header-meta .val { color: var(--accent); }
+  .scan-type-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    margin-top: 16px;
+  }
+
+  /* ── Stats Bar ──────────────────────────── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stat-item {
+    padding: 24px 32px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-num.danger { color: var(--danger); }
+  .stat-num.warning { color: var(--warning); }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── Layout ─────────────────────────────── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+  .content { padding: 40px 0; }
+
+  .section {
+    margin-bottom: 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 28px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+  .section-icon.orange { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+  .section-icon.green  { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+  .section-icon.red    { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  .section-title {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .section-count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.04);
+    padding: 2px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .section-body { padding: 24px 28px; }
+
+  /* ── Subdomain Grid ─────────────────────── */
+  .subdomain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 8px;
+  }
+  .subdomain-item {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 8px 14px;
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.12);
+    border-radius: 3px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .subdomain-item::before {
+    content: '›';
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  /* ── Email List ─────────────────────────── */
+  .email-list { display: flex; flex-direction: column; gap: 6px; }
+  .email-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 16px;
+    background: rgba(255,107,53,0.04);
+    border: 1px solid rgba(255,107,53,0.15);
+    border-radius: 3px;
+  }
+  .email-icon { color: var(--accent2); font-size: 14px; }
+
+  /* ── Shodan Services ────────────────────── */
+  .services-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .services-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .services-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-family: var(--mono);
+    font-size: 12px;
+    vertical-align: top;
+  }
+  .services-table tr:last-child td { border-bottom: none; }
+  .port-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 11px;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.25);
+  }
+  .port-badge.critical {
+    background: rgba(255,51,102,0.12);
+    color: var(--danger);
+    border-color: rgba(255,51,102,0.3);
+  }
+  .banner-text {
+    color: var(--text-dim);
+    font-size: 10px;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Tech Fingerprint ───────────────────── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .tech-category { }
+  .tech-category-name {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: var(--mono);
+    background: rgba(57,255,20,0.08);
+    color: var(--accent3);
+    border: 1px solid rgba(57,255,20,0.2);
+  }
+
+  /* ── CVE / Vuln Alert ───────────────────── */
+  .vuln-list { display: flex; flex-direction: column; gap: 8px; }
+  .vuln-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: rgba(255,51,102,0.06);
+    border: 1px solid rgba(255,51,102,0.2);
+    border-radius: 4px;
+  }
+  .vuln-id {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .crit-ports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .crit-port-card {
+    padding: 14px 18px;
+    background: rgba(255,184,0,0.06);
+    border: 1px solid rgba(255,184,0,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .crit-port-num {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--warning);
+  }
+  .crit-port-name { font-size: 12px; color: var(--text-dim); }
+
+  /* ── Empty State ────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .empty-state::before { content: '[ NO DATA ]'; display: block; margin-bottom: 8px; color: var(--border); font-size: 18px; }
+
+  /* ── Raw Headers ────────────────────────── */
+  .headers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 6px;
+  }
+  .header-row {
+    display: flex;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 3px;
+  }
+  .header-key { color: var(--text-dim); min-width: 160px; flex-shrink: 0; }
+  .header-val { color: var(--text); word-break: break-all; }
+
+  /* ── Footer ─────────────────────────────── */
+  .report-footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .footer-warning {
+    color: var(--danger);
+    opacity: 0.7;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── DNS Records ────────────────────────── */
+  .dns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 8px;
+  }
+  .dns-item {
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .dns-host { color: var(--accent); margin-bottom: 4px; }
+  .dns-ips { color: var(--text-dim); }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="report-header">
+  <div class="header-top">
+    <div>
+      <div class="brand">ReconX Automated Recon Framework</div>
+      <h1 class="report-title">Recon Report<br><span>{{ target }}</span></h1>
+      <div class="scan-type-badge">{{ scan_type }} scan</div>
+    </div>
+    <div class="header-meta">
+      <div>GENERATED <span class="val">{{ timestamp }}</span></div>
+      <div>TARGET <span class="val">{{ target }}</span></div>
+      <div>SUBDOMAINS <span class="val">{{ subdomains | length }}</span></div>
+      <div>STATUS <span class="val" style="color:#39ff14">COMPLETE</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">{{ subdomains | length }}</div>
+    <div class="stat-label">Subdomains</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num orange">{{ emails | length }}</div>
+    <div class="stat-label">Emails Found</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">{{ shodan.get('ports', []) | length }}</div>
+    <div class="stat-label">Open Ports</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num {% if shodan.get('vulnerabilities') %}danger{% endif %}">
+      {{ shodan.get('vulnerabilities', []) | length }}
+    </div>
+    <div class="stat-label">CVEs Detected</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num green">{{ technologies | count_techs }}</div>
+    <div class="stat-label">Technologies</div>
+  </div>
+</div>
+
+<div class="container">
+<div class="content">
+
+  <!-- Critical Findings Alert -->
+  {% if shodan.get('vulnerabilities') or shodan.get('critical_services') %}
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon red"></div>
+      <div class="section-title">⚠ Critical Findings</div>
+    </div>
+    <div class="section-body">
+      {% if shodan.get('critical_services') %}
+      <div style="margin-bottom: 20px;">
+        <div class="tech-category-name" style="color: var(--warning);">Exposed Critical Services</div>
+        <div class="crit-ports-grid">
+          {% for port, name in shodan.get('critical_services', {}).items() %}
+          <div class="crit-port-card">
+            <div class="crit-port-num">{{ port }}</div>
+            <div class="crit-port-name">{{ name }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if shodan.get('vulnerabilities') %}
+      <div class="tech-category-name" style="color: var(--danger);">CVEs Detected via Shodan</div>
+      <div class="vuln-list">
+        {% for vuln in shodan.get('vulnerabilities', []) %}
+        <div class="vuln-item">
+          <div class="vuln-id">{{ vuln }}</div>
+          <div style="font-size:11px; color: var(--text-dim);">
+            <a href="https://nvd.nist.gov/vuln/detail/{{ vuln }}" target="_blank"
+               style="color: var(--text-dim); text-decoration: none;">
+              → NVD Details
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Subdomains -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"></div>
+      <div class="section-title">Subdomains Enumerated</div>
+      <div class="section-count">{{ subdomains | length }} total</div>
+    </div>
+    <div class="section-body">
+      {% if subdomains %}
+      <div class="subdomain-grid">
+        {% for sub in subdomains %}
+        <div class="subdomain-item">{{ sub }}</div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">No subdomains discovered</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Emails + OSINT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon orange"></div>
+      <div class="section-title">Email Addresses &amp; OSINT</div>
+      <div class="section-count">{{ emails | length }} emails</div>
+    </div>
+    <div class="section-body">
+      {% if emails %}
+      <div class="email-list">
+        {% for email in emails %}
+        <div class="email-item">
+          <span class="email-icon">✉</span>
+          {{ email }}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">No emails discovered</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Shodan Services -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon red"></div>
+      <div class="section-title">Shodan — Exposed Services</div>
+      <div class="section-count">
+        {{ shodan.get('ips', []) | length }} IPs · {{ shodan.get('ports', []) | length }} ports
+      </div>
+    </div>
+    <div class="section-body">
+      {% if shodan.get('services') %}
+      <table class="services-table">
+        <thead>
+          <tr>
+            <th>IP Address</th>
+            <th>Port</th>
+            <th>Transport</th>
+            <th>Product / Version</th>
+            <th>Banner</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for svc in shodan.get('services', []) %}
+          <tr>
+            <td>{{ svc.ip }}</td>
+            <td>
+              <span class="port-badge {% if svc.port in [21,22,23,25,445,3389,3306,6379,27017] %}critical{% endif %}">
+                {{ svc.port }}
+              </span>
+            </td>
+            <td style="color: var(--text-dim);">{{ svc.transport }}</td>
+            <td>{{ svc.product }} {{ svc.version }}</td>
+            <td><div class="banner-text" title="{{ svc.banner }}">{{ svc.banner }}</div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% elif not shodan %}
+      <div class="empty-state">Shodan API key not provided</div>
+      {% else %}
+      <div class="empty-state">No exposed services found</div>
+      {% endif %}
+
+      <!-- Geolocation -->
+      {% if shodan.get('geo') %}
+      <div style="margin-top: 24px;">
+        <div class="tech-category-name">IP Geolocation</div>
+        <table class="services-table">
+          <thead>
+            <tr><th>IP</th><th>Country</th><th>City</th><th>ISP</th><th>Org</th></tr>
+          </thead>
+          <tbody>
+            {% for g in shodan.get('geo', []) %}
+            <tr>
+              <td>{{ g.ip }}</td>
+              <td>{{ g.country }}</td>
+              <td>{{ g.city }}</td>
+              <td style="color: var(--text-dim)">{{ g.isp }}</td>
+              <td style="color: var(--text-dim)">{{ g.org }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Technology Fingerprint -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon green"></div>
+      <div class="section-title">Technology Fingerprinting</div>
+      <div class="section-count">{{ technologies | count_techs }} detected</div>
+    </div>
+    <div class="section-body">
+      {% set display_cats = ['CMS', 'Web Servers', 'Frameworks', 'CDN', 'Analytics', 'JavaScript Libraries', 'Security Headers'] %}
+      {% set has_tech = namespace(found=false) %}
+      {% for cat in display_cats %}
+        {% if technologies.get(cat) %}{% set has_tech.found = true %}{% endif %}
+      {% endfor %}
+      {% if has_tech.found %}
+      <div class="tech-grid">
+        {% for cat in display_cats %}
+          {% if technologies.get(cat) %}
+          <div class="tech-category">
+            <div class="tech-category-name">{{ cat }}</div>
+            <div class="tech-tags">
+              {% for tech in technologies.get(cat, []) %}
+              <span class="tech-tag">{{ tech }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if technologies.get('raw_headers') %}
+      <div style="margin-top: 28px;">
+        <div class="tech-category-name">HTTP Response Headers</div>
+        <div class="headers-grid">
+          {% for key, val in technologies.get('raw_headers', {}).items() %}
+          <div class="header-row">
+            <div class="header-key">{{ key }}</div>
+            <div class="header-val">{{ val[:80] }}{% if val | length > 80 %}…{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">No technology signatures matched</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- DNS Records (active) -->
+  {% if dns_records %}
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"></div>
+      <div class="section-title">DNS Brute-Force Records</div>
+      <div class="section-count">{{ dns_records | length }} resolved</div>
+    </div>
+    <div class="section-body">
+      <div class="dns-grid">
+        {% for host, data in dns_records.items() %}
+        <div class="dns-item">
+          <div class="dns-host">{{ host }}</div>
+          <div class="dns-ips">{{ data.get('ips', []) | join(', ') }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- /content -->
+</div><!-- /container -->
+
+<div class="report-footer">
+  <div>RECONX AUTOMATED RECON FRAMEWORK · github.com/muhammedp07</div>
+  <div class="footer-warning">⚠ FOR AUTHORIZED PENETRATION TESTING ONLY · UNAUTHORIZED USE IS ILLEGAL</div>
+  <div>GENERATED {{ timestamp }}</div>
+</div>
+
+</body>
+</html>
