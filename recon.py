@@ -18,6 +18,7 @@ from modules.harvester import HarvesterModule
 from modules.shodan_recon import ShodanRecon
 from modules.tech_fingerprint import TechFingerprinter
 from modules.dns_brute import DNSBruteForcer
+from modules.http_probe import HTTPProbe
 from report.generator import ReportGenerator
 from utils.logger import setup_logger, print_banner
 
@@ -72,6 +73,7 @@ async def run_recon(args):
         "technologies": {},
         "dns_records": {},
         "open_ports": [],
+        "live_hosts": [],
         "metadata": {}
     }
 
@@ -140,6 +142,13 @@ async def run_recon(args):
     # Deduplicate
     results["subdomains"] = sorted(list(set(results["subdomains"])))
     results["emails"] = sorted(list(set(results["emails"])))
+
+    # Live host probing
+    if not args.passive_only:
+        logger.info("\n[+] Live Host Probing")
+        probe = HTTPProbe(results["subdomains"])
+        results["live_hosts"] = await probe.probe()
+        logger.info(f"    └─ Live hosts: {len(results['live_hosts'])} / {len(results['subdomains'])}")
 
     # ─── PHASE 3: Report Generation ─────────────────────────────────────────
     logger.info("\n" + "=" * 60)
