@@ -54,7 +54,8 @@ class HarvesterModule:
 
         try:
             sources_str = ",".join(self.sources)
-            cmd = [ sys.executable, "-m",
+            cmd = [
+                sys.executable, "-m",
                 "theHarvester",
                 "-d", self.domain,
                 "-b", sources_str,
@@ -77,19 +78,29 @@ class HarvesterModule:
 
             # Parse JSON output
             json_path = output_file if output_file.endswith(".json") else output_file + ".json"
-            if os.path.exists(json_path):
-                with open(json_path) as f:
-                    data = json.load(f)
+            data = None
+            if os.path.exists(json_path) and os.path.getsize(json_path) > 0:
+                try:
+                    with open(json_path, "r", encoding="utf-8") as f:
+                        content = f.read().strip()
+                    if content:
+                        data = json.loads(content)
+                except (json.JSONDecodeError, OSError):
+                    data = None
+
+            if isinstance(data, dict):
                 results["emails"] = self._clean_list(data.get("emails", []))
                 results["hosts"] = self._clean_list(data.get("hosts", []))
                 results["ips"] = self._clean_list(data.get("ips", []))
                 results["urls"] = self._clean_list(data.get("urls", []))
                 results["interesting_urls"] = self._clean_list(data.get("interesting_urls", []))
                 results["linkedin_people"] = self._clean_list(data.get("linkedin_people", []))
-                os.remove(json_path)
             else:
                 # Fallback: parse stdout manually
                 results = self._parse_stdout(stdout.decode("utf-8", errors="ignore"))
+
+            if os.path.exists(json_path):
+                os.remove(json_path)
 
         except FileNotFoundError:
             logger.warning("    [theHarvester] Not found in PATH — running fallback OSINT")

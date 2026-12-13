@@ -9,7 +9,6 @@ sublist3r>=1.0          # Subdomain enumeration
 theHarvester>=4.4.3     # OSINT / email harvesting
 
 # Optional / enhanced
-aiodns>=3.0.0           # Faster async DNS resolution
 dnspython>=2.4.0        # DNS query library
 requests>=2.31.0        # HTTP fallbacks
 tqdm>=4.66.0            # Progress bars

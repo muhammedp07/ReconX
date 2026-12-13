@@ -1,0 +1,9 @@
+output/
+theHarvester/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.key
+.github/modernize/
