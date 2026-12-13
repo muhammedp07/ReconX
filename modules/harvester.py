@@ -18,16 +18,12 @@ logger = setup_logger()
 
 # Sources to query — balance speed vs coverage
 HARVESTER_SOURCES = [
-    "google",
-    "bing", 
-    "yahoo",
-    "duckduckgo",
-    "crtsh",
-    "dnsdumpster",
     "hackertarget",
     "rapiddns",
-    "sublist3r",
-    "urlscan",
+    "certspotter",
+    "otx",
+    "duckduckgo",
+    "yahoo",
 ]
 
 
@@ -55,8 +51,8 @@ class HarvesterModule:
         try:
             sources_str = ",".join(self.sources)
             cmd = [
-                sys.executable, "-m",
-                "theHarvester",
+                sys.executable, "-c",
+                "import asyncio, aiohttp, aiohttp.connector as c; c.DefaultResolver = aiohttp.ThreadedResolver; from theHarvester.__main__ import entry_point; asyncio.run(entry_point())",
                 "-d", self.domain,
                 "-b", sources_str,
                 "-l", str(self.limit),
@@ -95,6 +91,7 @@ class HarvesterModule:
             if isinstance(data, dict):
                 results["emails"] = self._clean_list(data.get("emails", []))
                 results["hosts"] = self._clean_list(data.get("hosts", []))
+                results["hosts"] = sorted({h.split(":")[0] for h in results["hosts"]})
                 results["ips"] = self._clean_list(data.get("ips", []))
                 results["urls"] = self._clean_list(data.get("urls", []))
                 results["interesting_urls"] = self._clean_list(data.get("interesting_urls", []))
