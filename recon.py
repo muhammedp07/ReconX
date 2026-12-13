@@ -93,6 +93,7 @@ async def run_recon(args):
     harvester_data = await harvester.run()
     results["emails"].extend(harvester_data.get("emails", []))
     results["hosts"].extend(harvester_data.get("hosts", []))
+    results["subdomains"].extend(h for h in harvester_data.get("hosts", []) if h.endswith(target))
     results["metadata"]["harvester"] = harvester_data
     logger.info(f"    └─ Emails: {len(results['emails'])} | Hosts: {len(results['hosts'])}")
 
