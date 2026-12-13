@@ -11,6 +11,7 @@ from urllib.parse import urljoin
 
 import aiohttp
 
+from utils.http import make_connector
 from utils.logger import setup_logger
 
 logger = setup_logger()
@@ -99,7 +100,7 @@ class TechFingerprinter:
         results["cookies"] = []
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(connector=make_connector()) as session:
                 async with session.get(
                     self.base_url,
                     timeout=aiohttp.ClientTimeout(total=self.timeout),

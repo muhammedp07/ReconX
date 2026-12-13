@@ -147,12 +147,13 @@ class HarvesterModule:
         Uses Hunter.io-style public APIs and regex scraping.
         """
         import aiohttp
+        from utils.http import make_connector
         results = {"emails": [], "hosts": [], "ips": [], "urls": [], "interesting_urls": [], "linkedin_people": []}
 
         try:
             # Hunter.io public domain search (no key for limited results)
             url = f"https://api.hunter.io/v2/domain-search?domain={self.domain}&limit=10"
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(connector=make_connector()) as session:
                 async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
                     if resp.status == 200:
                         data = await resp.json()

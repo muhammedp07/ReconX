@@ -14,6 +14,7 @@ from typing import List
 
 import aiohttp
 
+from utils.http import make_connector
 from utils.logger import setup_logger
 
 logger = setup_logger()
@@ -46,7 +47,7 @@ class SubdomainEnumerator:
         last_error = None
         for attempt in range(1, max_attempts + 1):
             try:
-                async with aiohttp.ClientSession() as session:
+                async with aiohttp.ClientSession(connector=make_connector()) as session:
                     async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as resp:
                         if resp.status == 200:
                             data = await resp.json(content_type=None)
@@ -75,7 +76,7 @@ class SubdomainEnumerator:
         found = []
         url = f"https://api.hackertarget.com/hostsearch/?q={self.domain}"
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(connector=make_connector()) as session:
                 async with session.get(url, timeout=aiohttp.ClientTimeout(total=self.timeout)) as resp:
                     if resp.status == 200:
                         text = await resp.text()
