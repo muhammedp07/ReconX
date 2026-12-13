@@ -76,6 +76,10 @@ class HarvesterModule:
                 logger.warning("    [theHarvester] Timed out after 180s")
                 return results
 
+            stderr_text = stderr.decode("utf-8", errors="ignore").strip()
+            logger.debug(f"    [theHarvester] Return code: {proc.returncode}")
+            logger.debug(f"    [theHarvester] Stderr: {stderr_text or '<empty>'}")
+
             # Parse JSON output
             json_path = output_file if output_file.endswith(".json") else output_file + ".json"
             data = None
