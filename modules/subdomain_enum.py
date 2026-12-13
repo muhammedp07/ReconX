@@ -28,7 +28,6 @@ class SubdomainEnumerator:
         tasks = [
             self._crtsh(),
             self._hackertarget(),
-            self._threatcrowd(),
             self._sublist3r(),
         ]
         results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -74,23 +73,6 @@ class SubdomainEnumerator:
             logger.debug(f"    [HackerTarget] {len(found)} subdomains")
         except Exception as e:
             logger.debug(f"    [HackerTarget] Error: {e}")
-        return found
-
-    async def _threatcrowd(self) -> List[str]:
-        """ThreatCrowd for passive subdomain enumeration."""
-        found = []
-        url = f"https://www.threatcrowd.org/searchApi/v2/domain/report/?domain={self.domain}"
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, timeout=aiohttp.ClientTimeout(total=self.timeout)) as resp:
-                    if resp.status == 200:
-                        data = await resp.json(content_type=None)
-                        for sub in data.get("subdomains", []):
-                            if self.domain in sub:
-                                found.append(sub.lower())
-            logger.debug(f"    [ThreatCrowd] {len(found)} subdomains")
-        except Exception as e:
-            logger.debug(f"    [ThreatCrowd] Error: {e}")
         return found
 
     async def _sublist3r(self) -> List[str]:

@@ -5,9 +5,7 @@ Author: Muhammed Patel
 """
 
 import sys
-if sys.platform == "win32":
-    import asyncio
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+import asyncio
 
 import argparse
 import json
@@ -114,7 +112,8 @@ async def run_recon(args):
     fingerprinter = TechFingerprinter(target, timeout=args.timeout)
     tech_data = await fingerprinter.fingerprint()
     results["technologies"] = tech_data
-    tech_count = sum(len(v) for v in tech_data.values())
+    non_tech_keys = {"raw_headers", "meta_tags", "cookies", "js_files", "status_code", "final_url"}
+    tech_count = sum(len(v) for k, v in tech_data.items() if k not in non_tech_keys)
     logger.info(f"    └─ Technologies detected: {tech_count}")
 
     # ─── PHASE 2: Active Recon ───────────────────────────────────────────────
