@@ -4,18 +4,22 @@
 
 Built by [Muhammed Patel](https://linkedin.com/in/muhammedpatel007) · github.com/muhammedp07
 
+![Report overview](docs/report-overview.png)
+![Live hosts](docs/report-live-hosts.png)
+
 ---
 
 ## Features
 
 | Module | Tool | Method |
 |---|---|---|
-| Subdomain Enumeration | Sublist3r + crt.sh + HackerTarget + ThreatCrowd | Passive OSINT |
+| Subdomain Enumeration | Sublist3r + crt.sh + HackerTarget | Passive OSINT |
 | DNS Brute-Force | Custom async resolver | Active |
-| Email/OSINT | theHarvester (Google, Bing, LinkedIn, etc.) | Passive |
+| Live Host Probing | Async HTTP/HTTPS probe (status, title, server, redirect) | Active |
+| Email/OSINT | theHarvester (HackerTarget, RapidDNS, CertSpotter, OTX, DuckDuckGo, Yahoo) | Passive |
 | Exposed Services | Shodan API | Passive |
 | Tech Fingerprinting | Wappalyzer-style signatures | Passive |
-| Reporting | Jinja2 HTML + wkhtmltopdf PDF | — |
+| Reporting | Jinja2 HTML report, optional PDF via wkhtmltopdf | — |
 
 ---
 
@@ -26,11 +30,15 @@ git clone https://github.com/muhammedp07/reconx
 cd reconx
 pip install -r requirements.txt
 
-# For PDF output
+# theHarvester is not bundled, install it separately
+git clone https://github.com/laramies/theHarvester
+cd theHarvester && pip install . && cd ..
+
+# Optional: PDF output
 sudo apt install wkhtmltopdf        # Kali/Ubuntu
 # brew install wkhtmltopdf          # macOS
 
-# Set Shodan API key
+# Optional: set Shodan API key
 export SHODAN_API_KEY="your_key_here"
 ```
 
@@ -42,7 +50,7 @@ export SHODAN_API_KEY="your_key_here"
 # Full passive + active recon
 python recon.py -d example.com
 
-# Passive only (no DNS brute-force)
+# Passive only (skips DNS brute-force and live host probing)
 python recon.py -d example.com --passive-only
 
 # With Shodan + custom wordlist
@@ -51,6 +59,8 @@ python recon.py -d example.com --shodan-key YOUR_KEY --wordlist /usr/share/secli
 # HTML only, custom output dir
 python recon.py -d example.com --format html --output-dir ./reports
 ```
+
+> crt.sh and HackerTarget are free public services and sometimes rate-limit or return 502s. ReconX retries and degrades gracefully.
 
 ---
 
@@ -61,7 +71,7 @@ output/
 └── example.com_20241201_143022/
     ├── recon_data.json      # Raw structured data
     ├── recon_report.html    # Visual HTML report
-    └── recon_report.pdf     # PDF version
+    └── recon_report.pdf     # PDF version (requires wkhtmltopdf)
 ```
 
 ---
@@ -74,15 +84,17 @@ reconx/
 ├── modules/
 │   ├── subdomain_enum.py     # crt.sh, HackerTarget, Sublist3r
 │   ├── dns_brute.py          # Async DNS brute-forcing
+│   ├── http_probe.py         # Live host probing
 │   ├── harvester.py          # theHarvester wrapper
 │   ├── shodan_recon.py       # Shodan API client
-│   └── tech_fingerprint.py  # Wappalyzer-style fingerprinting
+│   └── tech_fingerprint.py   # Wappalyzer-style fingerprinting
 ├── report/
 │   ├── generator.py          # HTML/PDF report builder
 │   └── templates/
 │       └── report.html       # Jinja2 template
 ├── utils/
-│   └── logger.py             # Colored logging + banner
+│   ├── logger.py             # Colored logging + banner
+│   └── http.py               # Shared aiohttp connector (Windows DNS fix)
 └── requirements.txt
 ```
 
@@ -98,6 +110,8 @@ reconx/
 
 ## Roadmap
 
+- [ ] Subdomain takeover checks (dangling GitHub Pages / cloud CNAMEs)
+- [ ] CertSpotter backup source for when crt.sh is down
 - [ ] Wayback Machine URL enumeration
 - [ ] Screenshots via Playwright/Aquatone
 - [ ] Network graph visualization of subdomains
