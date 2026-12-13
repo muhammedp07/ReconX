@@ -98,7 +98,7 @@
   /* ── Stats Bar ──────────────────────────── */
   .stats-bar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     border-bottom: 1px solid var(--border);
     background: var(--surface);
   }
@@ -261,6 +261,48 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* ── Live Hosts ─────────────────────────── */
+  .host-link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .host-link:hover {
+    text-decoration: underline;
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 11px;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.25);
+  }
+  .status-badge.status-2xx {
+    background: rgba(57,255,20,0.1);
+    color: var(--accent3);
+    border-color: rgba(57,255,20,0.3);
+  }
+  .status-badge.status-3xx {
+    background: rgba(255,107,53,0.12);
+    color: var(--accent2);
+    border-color: rgba(255,107,53,0.3);
+  }
+  .status-badge.status-err {
+    background: rgba(255,51,102,0.12);
+    color: var(--danger);
+    border-color: rgba(255,51,102,0.3);
+  }
+  .live-title,
+  .live-redirect {
+    max-width: 280px;
+    word-break: break-word;
+  }
+  .live-redirect {
+    color: var(--text-dim);
   }
 
   /* ── Tech Fingerprint ───────────────────── */
@@ -427,6 +469,10 @@
     <div class="stat-label">Subdomains</div>
   </div>
   <div class="stat-item">
+    <div class="stat-num green">{{ live_hosts | length }}</div>
+    <div class="stat-label">Live Hosts</div>
+  </div>
+  <div class="stat-item">
     <div class="stat-num orange">{{ emails | length }}</div>
     <div class="stat-label">Emails Found</div>
   </div>
@@ -506,6 +552,54 @@
       </div>
       {% else %}
       <div class="empty-state">No subdomains discovered</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Live Hosts -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon green"></div>
+      <div class="section-title">Live Hosts</div>
+      <div class="section-count">{{ live_hosts | length }} live</div>
+    </div>
+    <div class="section-body">
+      {% if live_hosts %}
+      <table class="services-table">
+        <thead>
+          <tr>
+            <th>Host</th>
+            <th>Status</th>
+            <th>Title</th>
+            <th>Server</th>
+            <th>Redirect</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lh in live_hosts %}
+          {% set code = lh.get('status', 0) | int %}
+          <tr>
+            <td>
+              {% if lh.get('url', '').startswith(('http://', 'https://')) %}
+              <a href="{{ lh.url }}" target="_blank" rel="noopener noreferrer" class="host-link">{{ lh.host }}</a>
+              {% else %}
+              {{ lh.host }}
+              {% endif %}
+            </td>
+            <td>
+              <span class="status-badge {% if 200 <= code < 300 %}status-2xx{% elif 300 <= code < 400 %}status-3xx{% elif code >= 400 %}status-err{% endif %}">
+                {{ lh.status }}
+              </span>
+            </td>
+            <td class="live-title">{{ lh.title or '—' }}</td>
+            <td style="color: var(--text-dim);">{{ lh.server or '—' }}</td>
+            <td class="live-redirect">{{ lh.redirect or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">No live hosts discovered</div>
       {% endif %}
     </div>
   </div>

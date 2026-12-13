@@ -47,6 +47,7 @@ class ReportGenerator:
             "timestamp": formatted_ts,
             "scan_type": self.data.get("scan_type", "passive+active"),
             "subdomains": self.data.get("subdomains", []),
+            "live_hosts": self.data.get("live_hosts", []),
             "emails": self.data.get("emails", []),
             "shodan": self.data.get("shodan", {}),
             "technologies": self.data.get("technologies", {}),
